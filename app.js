@@ -1,5 +1,5 @@
 // *** CONFIGURACIÓN DE ENVÍO CON GOOGLE APPS SCRIPT (GMAIL) ***
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyu-dKmjvhWnlV2Z3le5Nlwq6iaMioR4eiCJ5KwS0yk3ZdXgdeUCEBfGbTmwmVtYL5d/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0KjHVN1ET48d3aKf1krgXp-XkT_Ki33BkFvJCNa3Mu2TlQhb9QlL2gSE8blak6PEH/exec";
 
 // Global state variables
 let surveys = [];
@@ -41,7 +41,7 @@ window.addEventListener("DOMContentLoaded", () => {
     // 1. Load URL query parameters and setup Lock Screen
     loadQueryParams();
 
-    // 2. Setup real-time comment validation for scores <= 3
+    // 2. Setup real-time comment validation for scores < 5
     setupRealtimeCommentValidation();
 });
 
@@ -160,7 +160,7 @@ function handleUnlock() {
 }
 
 // ==========================================================================
-// 3. COMENTARIO OBLIGATORIO CUANDO EL PUNTAJE SEA <= 3 (TIEMPO REAL)
+// 3. COMENTARIO OBLIGATORIO CUANDO EL PUNTAJE SEA < 5 (TIEMPO REAL)
 // ==========================================================================
 function setupRealtimeCommentValidation() {
     // Escuchar cambios en cualquier radio button de calificación
@@ -187,10 +187,10 @@ function handleRatingChange(radioEl) {
     const parentCard = document.getElementById(`card_${questionName}`) || commentInput.closest(".question-card");
     let warningMsg = parentCard ? parentCard.querySelector(".comment-warning-msg") : null;
 
-    if (val === "1" || val === "2" || val === "3") {
+    if (val === "1" || val === "2" || val === "3" || val === "4") {
         // Marcar comentario como obligatorio en tiempo real
         commentInput.classList.add("comment-required");
-        commentInput.placeholder = "❗ Comentario obligatorio para puntaje ≤ 3";
+        commentInput.placeholder = "❗ Comentario obligatorio para puntaje < 5";
         
         if (!warningMsg && parentCard) {
             warningMsg = document.createElement("div");
@@ -366,10 +366,10 @@ function setupSupervisorEvaluationStep() {
             setRadioVal(q.name, existing[q.name]);
             commentInput.value = existing[`${q.name}Comentario`] || "";
             
-            // Re-apply required warning if score <= 3
-            if (existing[q.name] === "1" || existing[q.name] === "2" || existing[q.name] === "3") {
+            // Re-apply required warning if score < 5
+            if (existing[q.name] === "1" || existing[q.name] === "2" || existing[q.name] === "3" || existing[q.name] === "4") {
                 commentInput.classList.add("comment-required");
-                commentInput.placeholder = "❗ Comentario obligatorio para puntaje ≤ 3";
+                commentInput.placeholder = "❗ Comentario obligatorio para puntaje < 5";
                 const warningMsg = document.createElement("div");
                 warningMsg.className = "comment-warning-msg";
                 warningMsg.innerHTML = "⚠️ Debes justificar este puntaje con un comentario";
@@ -411,7 +411,7 @@ function validateSupervisorStep() {
                 title.after(badge);
                 if (!firstErrorElement) firstErrorElement = card;
             }
-        } else if ((val === "1" || val === "2" || val === "3") && !commentVal) {
+        } else if ((val === "1" || val === "2" || val === "3" || val === "4") && !commentVal) {
             isValid = false;
             if (card) {
                 card.classList.add("field-error", "shake");
@@ -420,7 +420,7 @@ function validateSupervisorStep() {
                 const title = card.querySelector(".question-title");
                 const badge = document.createElement("div");
                 badge.className = "error-badge";
-                badge.innerHTML = "❗ Comentario obligatorio: Justifique la calificación ≤ 3";
+                badge.innerHTML = "❗ Comentario obligatorio: Justifique la calificación < 5";
                 title.after(badge);
                 if (!firstErrorElement) firstErrorElement = card;
             }
@@ -509,7 +509,7 @@ function validatePlanificacionStep() {
         return false;
     }
 
-    if ((val === "1" || val === "2" || val === "3") && !commentVal) {
+    if ((val === "1" || val === "2" || val === "3" || val === "4") && !commentVal) {
         if (card) {
             card.classList.add("field-error", "shake");
             setTimeout(() => card.classList.remove("shake"), 500);
@@ -517,7 +517,7 @@ function validatePlanificacionStep() {
             const title = card.querySelector(".question-title");
             const badge = document.createElement("div");
             badge.className = "error-badge";
-            badge.innerHTML = "❗ Comentario obligatorio: Justifique la calificación ≤ 3";
+            badge.innerHTML = "❗ Comentario obligatorio: Justifique la calificación < 5";
             title.after(badge);
             card.scrollIntoView({ behavior: "smooth", block: "center" });
         }
